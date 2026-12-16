@@ -16,13 +16,19 @@ from .ranges import Range
 
 CHART_DIR = Path(__file__).resolve().parent / "charts"
 
+# 各情境實際有圖的深度。防守圖沿用已發布的檔名，報告另記 source_stack_bb。
+RFI_DEPTHS = (3, 5, 8, 10, 12, 15, 17, 20, 22, 26, 30, 35, 40, 50, 70, 100)
+DEFENSE_BUCKETS = {
+    10: "push_fold", 15: "15bb", 20: "20bb", 30: "25bb", 50: "40bb", 100: "60bb+",
+}
+
 
 @dataclass(frozen=True)
 class ChartKey:
     hero_pos: Position
     vs_pos: Position | None     # None = 未開鍋（RFI）
-    action: str                 # "rfi" | "vs_rfi" | "3bet" | "vs_3bet" ...
-    stack_bucket: str           # "60bb+" | "40bb" | "25bb" | "15bb" | "push_fold"
+    action: str                 # "rfi" | "vs_rfi" | "vs_3bet" | "vs_limp" ...
+    stack_bucket: str
 
 
 @dataclass(frozen=True)
@@ -31,17 +37,22 @@ class ChartLookup:
     detail: dict[str, object]
 
 
-def stack_bucket(eff_bb: float) -> str:
-    """有效籌碼（BB）-> 圖表分桶。"""
-    if eff_bb <= 12:
-        return "push_fold"
-    if eff_bb <= 20:
-        return "15bb"
-    if eff_bb <= 32:
-        return "25bb"
-    if eff_bb <= 50:
-        return "40bb"
-    return "60bb+"
+def stack_bucket(eff_bb: float, action: str = "rfi") -> str:
+    """按情境選最接近的實際深度，距離相同取較淺者。"""
+    depths: tuple[int, ...]
+    if action == "vs_3bet":
+        if eff_bb <= 20:
+            # 短碼沒有 vs 3-bet 表，保留原有近似範圍。
+            return "push_fold" if eff_bb <= 12 else "15bb"
+        depths = (30, 50, 100)
+    elif action in {"vs_rfi", "vs_limp"}:
+        depths = tuple(DEFENSE_BUCKETS)
+    else:
+        depths = RFI_DEPTHS
+    depth = min(depths, key=lambda bb: abs(eff_bb - bb))
+    if action in {"vs_rfi", "vs_3bet"}:
+        return DEFENSE_BUCKETS[depth]
+    return f"{depth}bb"
 
 
 def lookup(key: ChartKey) -> Range | None:
@@ -136,6 +147,7 @@ def _chart_detail(
         "chart_source": str(meta.get("source", "")),
         "chart_version": str(meta.get("version", "")),
         "chart_format": str(meta.get("format", "")),
+        "source_stack_bb": meta.get("source_stack_bb"),
         "source_file": source_file or "",
         "hero_pos": key.hero_pos.value,
         "vs_pos": key.vs_pos.value if key.vs_pos else "",
@@ -146,9 +158,10 @@ def _chart_detail(
 
 
 def _chart_id(key: ChartKey) -> str:
-    parts = [key.action, key.hero_pos.value]
+    # 檔名使用 UTG1，顯示與匯出的位置仍為 UTG+1。
+    parts = [key.action, key.hero_pos.name]
     if key.vs_pos is not None:
-        parts.extend(["vs", key.vs_pos.value])
+        parts.extend(["vs", key.vs_pos.name])
     parts.append(key.stack_bucket)
     return "_".join(parts)
 
@@ -165,7 +178,7 @@ def _rfi_freqs(position: Position, bucket: str) -> dict[str, float]:
         Position.BB: (),
     }
     base = set(ranges.get(position, ()))
-    if bucket in {"15bb", "push_fold"}:
+    if bucket in {"3bb", "5bb", "8bb", "10bb", "12bb", "15bb", "push_fold"}:
         base = {h for h in base if h[0] in "AKQJT" or (len(h) == 2 and h[0] in "23456789TJQKA")}
         base.update(_pairs("22"))
     return {hand: 1.0 for hand in base}

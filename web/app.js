@@ -121,6 +121,7 @@ const I18N = {
     "decision.pot": "pot {pot}",
     "decision.toCall": "to call {toCall}",
     "decision.noEval": "No evaluation",
+    "decision.legal": "Legal actions include {actions}",
     "explain.no_score": "Not enough info to grade",
     "explain.chart_uncovered": "Preflop chart does not cover this spot yet",
     "explain.no_street": "Street data not found",
@@ -163,6 +164,8 @@ const I18N = {
     "src.solver.title": "Solver strategy; no action EV values",
     "src.unknown.title": "insufficient info; not graded",
     "src.builtIn": "built-in",
+    "src.mttChart": "MTT chart",
+    "src.approx": "approximate range",
     "src.solverChart": "solver chart",
     "src.chartDetail": "chart detail",
     "detail.chart": "chart {v}",
@@ -272,6 +275,7 @@ const I18N = {
     "decision.noEval": "尚無評估",
     "explain.no_score": "資訊不足，暫不評分",
     "explain.chart_uncovered": "翻前圖表尚未涵蓋此情境",
+    "decision.legal": "可選動作為 {actions}",
     "explain.no_street": "找不到街段資料",
     "explain.aligned": "依目前 {source} 建議未扣分；不代表已測得 solver EV",
     "explain.deviate": "建議 {action}；嚴重度估算約 {ev_loss}bb，非 solver 實測 EV",
@@ -312,6 +316,8 @@ const I18N = {
     "src.solver.title": "Solver 策略；未提供各動作 EV",
     "src.unknown.title": "資訊不足，未評分",
     "src.builtIn": "內建",
+    "src.mttChart": "MTT 圖表",
+    "src.approx": "近似範圍",
     "src.solverChart": "solver 表",
     "src.chartDetail": "圖表細節",
     "detail.chart": "圖表 {v}",
@@ -1538,8 +1544,12 @@ function sourceBadge(ev) {
 function sourceDetailBadge(ev) {
   const detail = ev?.suggestion?.detail;
   if (!detail || ev?.suggestion?.source !== "preflop_chart") return "";
-  const sourceType = detail.chart_source_type === "solver_chart" ? t("src.solverChart") : t("src.builtIn");
-  const bucket = detail.stack_bucket || "";
+  const sourceType = {
+    solver_chart: t("src.solverChart"),
+    mtt_chart: t("src.mttChart"),
+    built_in_approx: t("src.approx"),
+  }[detail.chart_source_type] || t("src.builtIn");
+  const bucket = detail.source_stack_bb ? `${detail.source_stack_bb}bb` : detail.stack_bucket || "";
   const action = detail.action || "";
   const label = [bucket, sourceType].filter(Boolean).join(" · ");
   const title = [
@@ -1607,6 +1617,12 @@ function batchSummary(batch) {
 }
 
 function suggestionPills(ev) {
+  if (ev?.tier === "unknown") {
+    const legal = ev.suggestion?.detail?.legal_actions;
+    return Array.isArray(legal) && legal.length
+      ? escapeHtml(t("decision.legal", { actions: legal.join(" / ") }))
+      : "";
+  }
   // Equity weights are handcrafted; do not present them as an equilibrium mix.
   if (ev?.suggestion?.source === "equity_backend") {
     return `<span class="pill unknown">${escapeHtml(ev.suggestion.best_action)}</span>`;

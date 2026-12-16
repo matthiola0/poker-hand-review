@@ -225,7 +225,7 @@ A quick visual tour of the Web UI. The demo above shows the full interface in mo
                                          └ postflop: equity estimate (default) or CFR solver (optional)
 ```
 
-- **Preflop** matches precomputed **8-max MTT** charts with four action frequencies (raise / all-in / call / fold). Raise and all-in are assessed separately. The ≥5% acceptance threshold is a grading heuristic, not an action EV calculation. Chart stack buckets and position mappings approximate the actual spot; bet sizes beyond the raise/all-in distinction are not graded.
+- **Preflop** selects the nearest **8-max MTT** chart for each decision. Opening ranges cover 16 depths from 3 to 100 BB. Effective depth uses the opposing raiser or limper, or the deepest remaining opponent in an unopened pot. The BB can check or raise after a single SB limp. Facing a shove, an unsupported multiway sequence or a 4-bet, the engine leaves the decision ungraded. Some ordinary defenses use approximate ranges. The ≥5% acceptance threshold is a heuristic. Charts distinguish raises from shoves but do not grade other sizing differences or measure action EV.
 - **Postflop** estimates equity against an assumed opponent range and uses it to prioritize review. The equity backend's weights are heuristic recommendations, not GTO mixing frequencies. An external adapter can supply a solver strategy for its modeled situation; the supplied TexasSolver adapter assumes Hero in position, preset opponent ranges, and simplified sizing (see its documented limitations).
 
 The solver adapter is an external process that speaks a documented JSON contract — see [`docs/SOLVER_ADAPTER.md`](docs/SOLVER_ADAPTER.md).

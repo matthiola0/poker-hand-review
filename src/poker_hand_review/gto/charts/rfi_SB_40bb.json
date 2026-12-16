@@ -4,7 +4,7 @@
     "version": "1.0",
     "format": "8-max MTT ante",
     "source_type": "mtt_chart",
-    "source_stack_bb": 50,
+    "source_stack_bb": 40,
     "source_scenario": "rfi",
     "source_name": "SB",
     "stack_bucket": "40bb",
@@ -16,15 +16,15 @@
       "raise": 1.0
     },
     "AKs": {
-      "raise": 0.62,
-      "call": 0.38
+      "raise": 1.0
     },
     "AQs": {
-      "raise": 0.34,
-      "call": 0.66
+      "raise": 0.45,
+      "call": 0.55
     },
     "AJs": {
-      "raise": 1.0
+      "raise": 0.8,
+      "call": 0.2
     },
     "ATs": {
       "raise": 1.0
@@ -36,20 +36,24 @@
       "raise": 1.0
     },
     "A7s": {
-      "raise": 0.71,
-      "call": 0.29
+      "raise": 0.69,
+      "call": 0.31
     },
     "A6s": {
-      "call": 1.0
+      "raise": 0.64,
+      "call": 0.36
     },
     "A5s": {
-      "raise": 1.0
+      "raise": 0.9,
+      "call": 0.1
     },
     "A4s": {
-      "call": 1.0
+      "raise": 0.62,
+      "call": 0.38
     },
     "A3s": {
-      "call": 1.0
+      "raise": 0.09,
+      "call": 0.91
     },
     "A2s": {
       "call": 1.0
@@ -59,36 +63,39 @@
       "call": 0.59
     },
     "KK": {
-      "raise": 0.66,
-      "call": 0.34
+      "raise": 1.0
     },
     "KQs": {
-      "raise": 0.54,
-      "call": 0.46
+      "raise": 0.83,
+      "call": 0.17
     },
     "KJs": {
-      "raise": 1.0
+      "raise": 0.86,
+      "call": 0.14
     },
     "KTs": {
-      "raise": 1.0
+      "raise": 0.58,
+      "call": 0.42
     },
     "K9s": {
-      "raise": 0.37,
-      "call": 0.63
+      "raise": 0.25,
+      "call": 0.75
     },
     "K8s": {
-      "raise": 0.46,
-      "call": 0.54
+      "raise": 0.68,
+      "call": 0.32
     },
     "K7s": {
-      "raise": 0.35,
-      "call": 0.65
+      "raise": 0.42,
+      "call": 0.58
     },
     "K6s": {
-      "call": 1.0
+      "raise": 0.22,
+      "call": 0.78
     },
     "K5s": {
-      "call": 1.0
+      "raise": 0.2,
+      "call": 0.8
     },
     "K4s": {
       "call": 1.0
@@ -100,31 +107,32 @@
       "call": 1.0
     },
     "AQo": {
-      "raise": 0.26,
-      "call": 0.74
+      "raise": 0.2,
+      "call": 0.8
     },
     "KQo": {
-      "raise": 0.8,
-      "call": 0.2
-    },
-    "QQ": {
-      "raise": 0.46,
-      "call": 0.54
-    },
-    "QJs": {
-      "raise": 0.72,
-      "call": 0.28
-    },
-    "QTs": {
       "raise": 0.94,
       "call": 0.06
     },
+    "QQ": {
+      "raise": 0.72,
+      "call": 0.28
+    },
+    "QJs": {
+      "raise": 0.66,
+      "call": 0.34
+    },
+    "QTs": {
+      "raise": 0.6,
+      "call": 0.4
+    },
     "Q9s": {
-      "raise": 0.44,
-      "call": 0.56
+      "raise": 0.59,
+      "call": 0.41
     },
     "Q8s": {
-      "call": 1.0
+      "raise": 0.32,
+      "call": 0.68
     },
     "Q7s": {
       "call": 1.0
@@ -145,78 +153,76 @@
       "call": 1.0
     },
     "AJo": {
-      "raise": 0.16,
-      "call": 0.84
+      "call": 1.0
     },
     "KJo": {
-      "raise": 0.32,
-      "call": 0.68
+      "raise": 0.62,
+      "call": 0.38
     },
     "QJo": {
-      "raise": 0.35,
-      "call": 0.65
+      "raise": 0.6,
+      "call": 0.4
     },
     "JJ": {
-      "raise": 0.25,
-      "call": 0.75
+      "raise": 0.51,
+      "call": 0.49
     },
     "JTs": {
       "raise": 1.0
     },
     "J9s": {
-      "raise": 0.94,
-      "call": 0.06
+      "raise": 0.87,
+      "call": 0.13
     },
     "J8s": {
-      "raise": 0.13,
-      "call": 0.87
+      "raise": 0.93,
+      "call": 0.07
     },
     "J7s": {
-      "call": 1.0
+      "raise": 0.04,
+      "call": 0.96
     },
     "J6s": {
       "call": 1.0
     },
     "J5s": {
-      "call": 1.0
+      "raise": 0.15,
+      "call": 0.85
     },
     "J4s": {
-      "raise": 0.11,
-      "call": 0.89
+      "call": 1.0
     },
     "J3s": {
       "call": 1.0
     },
     "J2s": {
-      "raise": 0.13,
-      "call": 0.87
+      "call": 1.0
     },
     "ATo": {
+      "raise": 0.56,
+      "call": 0.44
+    },
+    "KTo": {
+      "raise": 0.45,
+      "call": 0.55
+    },
+    "QTo": {
       "raise": 0.39,
       "call": 0.61
     },
-    "KTo": {
-      "raise": 0.23,
-      "call": 0.77
-    },
-    "QTo": {
-      "raise": 0.1,
-      "call": 0.9
-    },
     "JTo": {
-      "raise": 0.07,
-      "call": 0.93
+      "raise": 0.25,
+      "call": 0.75
     },
     "TT": {
-      "raise": 0.29,
-      "call": 0.71
+      "raise": 0.4,
+      "call": 0.6
     },
     "T9s": {
       "raise": 1.0
     },
     "T8s": {
-      "raise": 0.59,
-      "call": 0.41
+      "raise": 1.0
     },
     "T7s": {
       "call": 1.0
@@ -225,46 +231,46 @@
       "call": 1.0
     },
     "T5s": {
-      "raise": 0.04,
-      "call": 0.96
+      "call": 1.0
     },
     "T4s": {
-      "raise": 0.28,
-      "call": 0.72
+      "raise": 0.21,
+      "call": 0.79
     },
     "T3s": {
-      "raise": 0.15,
-      "call": 0.85
+      "raise": 0.19,
+      "call": 0.81
     },
     "T2s": {
+      "raise": 0.36,
+      "call": 0.64
+    },
+    "A9o": {
+      "raise": 0.45,
+      "call": 0.55
+    },
+    "K9o": {
+      "raise": 0.45,
+      "call": 0.55
+    },
+    "Q9o": {
       "raise": 0.41,
       "call": 0.59
     },
-    "A9o": {
-      "raise": 0.31,
-      "call": 0.69
-    },
-    "K9o": {
-      "raise": 0.24,
-      "call": 0.76
-    },
-    "Q9o": {
+    "J9o": {
       "raise": 0.23,
       "call": 0.77
     },
-    "J9o": {
-      "call": 1.0
-    },
     "T9o": {
-      "call": 1.0
+      "raise": 0.12,
+      "call": 0.88
     },
     "99": {
-      "raise": 0.42,
-      "call": 0.58
+      "raise": 0.39,
+      "call": 0.61
     },
     "98s": {
-      "raise": 0.27,
-      "call": 0.73
+      "raise": 1.0
     },
     "97s": {
       "call": 1.0
@@ -276,59 +282,56 @@
       "call": 1.0
     },
     "94s": {
-      "raise": 0.48,
-      "call": 0.52
-    },
-    "93s": {
-      "raise": 0.58,
-      "call": 0.42
-    },
-    "92s": {
       "call": 1.0
     },
-    "A8o": {
-      "raise": 0.27,
-      "call": 0.73
+    "93s": {
+      "raise": 0.53,
+      "call": 0.47
     },
-    "K8o": {
-      "raise": 0.31,
-      "call": 0.69
-    },
-    "Q8o": {
+    "92s": {
       "raise": 0.38,
       "call": 0.62
     },
-    "J8o": {
+    "A8o": {
+      "raise": 0.46,
+      "call": 0.54
+    },
+    "K8o": {
       "raise": 0.37,
       "call": 0.63
     },
+    "Q8o": {
+      "raise": 0.31,
+      "call": 0.69
+    },
+    "J8o": {
+      "raise": 0.19,
+      "call": 0.81
+    },
     "T8o": {
-      "raise": 0.25,
-      "call": 0.75
-    },
-    "98o": {
-      "raise": 0.38,
-      "call": 0.62
-    },
-    "88": {
-      "raise": 0.13,
-      "call": 0.87
-    },
-    "87s": {
-      "raise": 0.62,
-      "call": 0.38
-    },
-    "86s": {
-      "raise": 0.24,
-      "call": 0.76
-    },
-    "85s": {
       "raise": 0.08,
       "call": 0.92
     },
+    "98o": {
+      "raise": 0.13,
+      "call": 0.87
+    },
+    "88": {
+      "call": 1.0
+    },
+    "87s": {
+      "raise": 1.0
+    },
+    "86s": {
+      "call": 1.0
+    },
+    "85s": {
+      "raise": 0.56,
+      "call": 0.44
+    },
     "84s": {
-      "raise": 0.48,
-      "call": 0.52
+      "raise": 0.21,
+      "call": 0.79
     },
     "83s": {
       "call": 1.0
@@ -337,66 +340,66 @@
       "call": 1.0
     },
     "A7o": {
-      "raise": 0.2,
-      "call": 0.8
+      "raise": 0.31,
+      "call": 0.69
     },
     "K7o": {
-      "raise": 0.23,
-      "call": 0.77
+      "raise": 0.27,
+      "call": 0.73
     },
     "Q7o": {
-      "raise": 0.35,
-      "call": 0.65
+      "raise": 0.45,
+      "call": 0.55
     },
     "J7o": {
-      "raise": 0.3,
-      "call": 0.7
+      "raise": 0.59,
+      "call": 0.41
     },
     "T7o": {
-      "raise": 0.53,
-      "call": 0.47
+      "raise": 0.74,
+      "call": 0.26
     },
     "97o": {
-      "raise": 0.56,
-      "call": 0.44
+      "raise": 0.68,
+      "call": 0.32
     },
     "87o": {
-      "raise": 0.15,
-      "call": 0.85
+      "raise": 0.08,
+      "call": 0.92
     },
     "77": {
-      "raise": 0.28,
-      "call": 0.72
+      "raise": 0.17,
+      "call": 0.83
     },
     "76s": {
-      "raise": 0.12,
-      "call": 0.88
+      "raise": 0.57,
+      "call": 0.43
     },
     "75s": {
-      "raise": 0.16,
-      "call": 0.84
+      "raise": 0.49,
+      "call": 0.51
     },
     "74s": {
       "call": 1.0
     },
     "73s": {
-      "raise": 0.65,
-      "call": 0.35
+      "raise": 0.24,
+      "call": 0.76
     },
     "72s": {
       "call": 1.0
     },
     "A6o": {
-      "raise": 0.47,
-      "call": 0.53
+      "raise": 0.27,
+      "call": 0.73
     },
     "K6o": {
-      "raise": 0.49,
-      "call": 0.51
+      "raise": 0.51,
+      "call": 0.49
     },
     "Q6o": {
-      "raise": 0.24,
-      "call": 0.76
+      "raise": 0.72,
+      "call": 0.28
     },
     "J6o": {
       "call": 1.0
@@ -408,45 +411,46 @@
       "call": 1.0
     },
     "86o": {
-      "call": 1.0
+      "raise": 0.28,
+      "call": 0.72
     },
     "76o": {
-      "raise": 0.18,
-      "call": 0.82
+      "raise": 0.2,
+      "call": 0.8
     },
     "66": {
-      "raise": 0.15,
-      "call": 0.85
+      "raise": 0.43,
+      "call": 0.57
     },
     "65s": {
-      "raise": 0.72,
-      "call": 0.28
+      "raise": 0.7,
+      "call": 0.3
     },
     "64s": {
-      "raise": 0.17,
-      "call": 0.83
+      "raise": 0.87,
+      "call": 0.13
     },
     "63s": {
-      "raise": 0.24,
-      "call": 0.76
+      "call": 1.0
     },
     "62s": {
       "call": 1.0
     },
     "A5o": {
-      "raise": 0.11,
-      "call": 0.89
+      "raise": 0.52,
+      "call": 0.48
     },
     "K5o": {
-      "raise": 0.51,
-      "call": 0.49
+      "raise": 0.35,
+      "call": 0.65
     },
     "Q5o": {
-      "raise": 0.25,
-      "call": 0.75
+      "raise": 0.46,
+      "call": 0.54
     },
     "J5o": {
-      "call": 1.0
+      "raise": 0.11,
+      "call": 0.89
     },
     "T5o": {
       "call": 1.0
@@ -461,29 +465,30 @@
       "call": 1.0
     },
     "65o": {
-      "raise": 0.1,
-      "call": 0.9
+      "raise": 0.24,
+      "call": 0.76
     },
     "55": {
-      "raise": 0.17,
-      "call": 0.83
+      "raise": 0.19,
+      "call": 0.81
     },
     "54s": {
       "raise": 1.0
     },
     "53s": {
-      "call": 1.0
+      "raise": 0.29,
+      "call": 0.71
     },
     "52s": {
-      "raise": 0.41,
-      "call": 0.59
+      "call": 1.0
     },
     "A4o": {
-      "raise": 0.22,
-      "call": 0.78
+      "raise": 0.14,
+      "call": 0.86
     },
     "K4o": {
-      "call": 1.0
+      "raise": 0.38,
+      "call": 0.62
     },
     "Q4o": {
       "call": 1.0
@@ -498,35 +503,35 @@
       "fold": 1.0
     },
     "84o": {
-      "call": 0.44,
-      "fold": 0.56
+      "fold": 1.0
     },
     "74o": {
-      "call": 0.94,
-      "fold": 0.06
+      "call": 0.46,
+      "fold": 0.54
     },
     "64o": {
       "call": 0.94,
       "fold": 0.06
     },
     "54o": {
-      "call": 1.0
+      "call": 0.96,
+      "fold": 0.04
     },
     "44": {
-      "raise": 0.05,
-      "call": 0.89,
+      "raise": 0.08,
+      "call": 0.86,
       "fold": 0.06
     },
     "43s": {
       "call": 1.0
     },
     "42s": {
-      "raise": 0.61,
-      "call": 0.39
+      "raise": 0.32,
+      "call": 0.68
     },
     "A3o": {
-      "raise": 0.24,
-      "call": 0.76
+      "raise": 0.16,
+      "call": 0.84
     },
     "K3o": {
       "call": 1.0
@@ -538,8 +543,8 @@
       "call": 1.0
     },
     "T3o": {
-      "call": 0.89,
-      "fold": 0.11
+      "call": 0.62,
+      "fold": 0.38
     },
     "93o": {
       "fold": 1.0
@@ -554,23 +559,23 @@
       "fold": 1.0
     },
     "53o": {
-      "call": 0.88,
-      "fold": 0.12
+      "call": 0.39,
+      "fold": 0.61
     },
     "43o": {
       "fold": 1.0
     },
     "33": {
-      "raise": 0.12,
-      "call": 0.76,
+      "call": 0.88,
       "fold": 0.12
     },
     "32s": {
-      "call": 1.0
+      "raise": 0.35,
+      "call": 0.65
     },
     "A2o": {
-      "raise": 0.19,
-      "call": 0.8
+      "raise": 0.32,
+      "call": 0.68
     },
     "K2o": {
       "call": 1.0
@@ -582,8 +587,7 @@
       "call": 1.0
     },
     "T2o": {
-      "call": 0.07,
-      "fold": 0.93
+      "fold": 1.0
     },
     "92o": {
       "fold": 1.0
@@ -747,10 +751,10 @@
     "J4o": 1.0,
     "T4o": 1.0,
     "94o": 0,
-    "84o": 0.44,
-    "74o": 0.94,
+    "84o": 0,
+    "74o": 0.46,
     "64o": 0.94,
-    "54o": 1.0,
+    "54o": 0.96,
     "44": 0.94,
     "43s": 1.0,
     "42s": 1.0,
@@ -758,20 +762,20 @@
     "K3o": 1.0,
     "Q3o": 1.0,
     "J3o": 1.0,
-    "T3o": 0.89,
+    "T3o": 0.62,
     "93o": 0,
     "83o": 0,
     "73o": 0,
     "63o": 0,
-    "53o": 0.88,
+    "53o": 0.39,
     "43o": 0,
     "33": 0.88,
     "32s": 1.0,
-    "A2o": 0.99,
+    "A2o": 1.0,
     "K2o": 1.0,
     "Q2o": 1.0,
     "J2o": 1.0,
-    "T2o": 0.07,
+    "T2o": 0,
     "92o": 0,
     "82o": 0,
     "72o": 0,

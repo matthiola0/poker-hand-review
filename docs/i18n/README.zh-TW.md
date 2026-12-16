@@ -202,7 +202,7 @@ poker-hand-review hand ".\data\xxx.txt" --id TM6030071921 --postflop solver --so
                                  └ 翻後：equity 估計（預設）或 CFR solver（選用）
 ```
 
-- **翻前**比對預存的 **8-max MTT** 四動作範圍表（raise / all-in / call / fold），一般加注與全押分開評分。≥5% 的接受門檻是評分啟發法，不是動作 EV 計算。籌碼分桶與位置映射近似實際局面；除一般加注與全押的區別外，不評估下注尺寸。
+- **翻前**每次決策都會選用最接近有效籌碼的 **8-max MTT** 圖表。開池表涵蓋 3 至 100 BB 共 16 種深度。有效籌碼依加注或跛入的對手計算，無人入池時取仍在局中最深的對手。只有小盲補盲時，大盲可過牌或加注。面對全押、未涵蓋的多人行動或 4-bet 時不評分。部分一般防守使用近似範圍。≥5% 是評分的經驗門檻。圖表區分一般加注與全押，不評估其他尺寸差異或計算動作 EV。
 - **翻後**估算對手假設範圍的 equity，據此安排複盤順序。Equity 後端的動作權重是啟發式建議，不是 GTO 混合頻率。外部 adapter 可提供模型局面的 solver 策略；隨附 TexasSolver adapter 假設 Hero 有位置、使用預設對手範圍與簡化尺寸，限制詳見其文件。
 
 Solver adapter 是一支獨立行程，透過有文件記載的 JSON 契約溝通 —— 見 [`docs/SOLVER_ADAPTER.md`](../SOLVER_ADAPTER.md)。
