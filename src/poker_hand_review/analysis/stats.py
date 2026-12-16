@@ -40,30 +40,25 @@ def compute_stats(
     total = len(hands)
     vpip = sum(1 for c in contexts if c.preflop_role in {"open", "3bet", "call", "limp"})
     pfr = sum(1 for c in contexts if c.preflop_role in {"open", "3bet"})
-    three_bet_opportunities = sum(
-        1
+    # 面對全押仍可能有其他玩家可參與邊池。只計入有權再加注的決策。
+    three_bet_spots = [
+        d
         for c in contexts
         for d in c.decisions
-        if d.street == Street.PREFLOP and d.facing == "raise"
-    )
-    three_bet = sum(
-        1
+        if d.street == Street.PREFLOP
+        and (d.preflop_raises == 1 or d.facing == "raise")
+        and (not d.legal_actions or "allin" in d.legal_actions or "raise" in d.legal_actions)
+    ]
+    three_bet_opportunities = len(three_bet_spots)
+    three_bet = sum(d.hero_action.type == ActionType.RAISE for d in three_bet_spots)
+    facing_three_bet = [
+        d
         for c in contexts
         for d in c.decisions
-        if d.street == Street.PREFLOP and d.facing == "raise" and d.hero_action.type == ActionType.RAISE
-    )
-    fold_to_three_bet_opportunities = sum(
-        1
-        for c in contexts
-        for d in c.decisions
-        if d.street == Street.PREFLOP and d.facing == "3bet"
-    )
-    fold_to_three_bet = sum(
-        1
-        for c in contexts
-        for d in c.decisions
-        if d.street == Street.PREFLOP and d.facing == "3bet" and d.hero_action.type == ActionType.FOLD
-    )
+        if d.street == Street.PREFLOP and (d.preflop_raises == 2 or d.facing == "3bet")
+    ]
+    fold_to_three_bet_opportunities = len(facing_three_bet)
+    fold_to_three_bet = sum(d.hero_action.type == ActionType.FOLD for d in facing_three_bet)
     cbet_opportunities = 0
     cbets = 0
     aggression = 0

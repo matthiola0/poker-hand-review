@@ -182,8 +182,9 @@ def test_preflop_chart_decision_carries_chart_detail():
 
     assert decision.suggestion.source == "preflop_chart"
     assert decision.suggestion.detail["chart_source_type"] == "mtt_chart"
-    assert decision.suggestion.detail["chart_id"] == "rfi_BTN_40bb"
-    assert decision.suggestion.detail["stack_bucket"] == "40bb"
+    assert decision.suggestion.detail["chart_id"] == "rfi_BTN_50bb"
+    assert decision.suggestion.detail["stack_bucket"] == "50bb"
+    assert decision.suggestion.detail["source_stack_bb"] == 50
     assert decision.suggestion.detail["effective_stack_bb"] == 50.0
     assert decision.suggestion.detail["hand_frequency"] == pytest.approx(1.0)
     # AKs 在 BTN 50bb RFI 為純加注，四動作 profile 反映此事

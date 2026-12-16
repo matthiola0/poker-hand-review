@@ -125,6 +125,16 @@ def test_summary_collect_without_cards_does_not_create_showdown():
     assert hand.raw_unparsed == ()
 
 
+def test_summary_won_without_cards_is_not_a_second_pot_or_showdown():
+    hand = _with_summary("Seat 3: e49622c3 (big blind) won (22,076)")
+    collects = [
+        a.amount for s in hand.streets for a in s.actions if a.type == ActionType.COLLECT
+    ]
+    assert collects == [22076]
+    assert hand.showdowns == ()
+    assert hand.raw_unparsed == ()
+
+
 def test_unknown_summary_variant_is_preserved_without_aborting():
     line = "Seat 5: Hero revealed a mystery result"
     hand = _with_summary(line)

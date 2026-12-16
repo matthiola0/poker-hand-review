@@ -37,7 +37,7 @@ _MAX_BODY_BYTES = 16 * 1024 * 1024  # 16 MiB
 # added on top in WebServerConfig so a custom --host still works).
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1", ""})
 # Bump when parsing, enrichment, grading, or report semantics change.
-ANALYSIS_VERSION = "2"
+ANALYSIS_VERSION = "3"
 
 
 class WebServerConfig:

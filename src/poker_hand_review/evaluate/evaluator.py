@@ -52,35 +52,50 @@ class DecisionEvaluator:
 
     def _eval_preflop(self, hand: Hand, ctx: HeroContext, decision: Decision) -> DecisionEval:
         action_kind = _chart_action(decision)
+        if action_kind is None:
+            return _uncovered_preflop(hand, decision)
+        eff_bb = decision.eff_stack_bb
+        if eff_bb is None:
+            eff_bb = ctx.eff_stack_bb
         chart_key = ChartKey(
             hero_pos=ctx.position,
             vs_pos=_villain_position(hand, decision),
             action=action_kind,
-            stack_bucket=stack_bucket(ctx.eff_stack_bb),
+            stack_bucket=stack_bucket(eff_bb, action_kind),
         )
         chart = lookup_with_detail(chart_key)
         if chart is None:
-            return _unknown(
-                hand, decision, "Preflop chart does not cover this spot yet", "explain.chart_uncovered"
-            )
+            return _uncovered_preflop(hand, decision)
 
         freq = chart.range.frequency(*hand.hero_hole)
         profile = chart.range.action_profile(*hand.hero_hole)
         if profile:
+            # SB 補盲後，來源表用 call 表示 BB 免費看牌。
+            if action_kind == "vs_limp" and not decision.to_call and "call" in profile:
+                profile["check"] = profile.pop("call")
             best = _profile_best_action(profile)
             actions = _profile_actions(profile)
-            ev_loss = _preflop_ev_loss_profile(decision, profile, ctx.eff_stack_bb)
+            ev_loss = _preflop_ev_loss_profile(decision, profile, eff_bb)
         else:
+            if _hero_chart_action(decision) == "allin":
+                # 單一進入頻率不能分辨一般加注與全押。
+                return _uncovered_preflop(hand, decision)
             best = _best_preflop_action(decision, freq)
             actions = _preflop_actions(best, freq)
-            ev_loss = _preflop_ev_loss(decision, best, freq, ctx.eff_stack_bb)
+            ev_loss = _preflop_ev_loss(decision, best, freq, eff_bb)
+        # 避免把不合法動作的權重硬分配給其他動作，製造不存在的策略。
+        if decision.legal_actions and (
+            best not in decision.legal_actions
+            or any(name not in decision.legal_actions for name, weight in actions if weight > 0)
+        ):
+            return _uncovered_preflop(hand, decision)
         suggestion = GtoSuggestion(
             actions=actions,
             best_action=best,
             source="preflop_chart",
             detail={
                 **chart.detail,
-                "effective_stack_bb": round(ctx.eff_stack_bb, 1),
+                "effective_stack_bb": round(eff_bb, 1),
                 "hand_frequency": freq,
                 "action_profile": profile,
                 "assessment_scope": "action_type_only",
@@ -137,11 +152,18 @@ class DecisionEvaluator:
 
 
 def _unknown(hand: Hand, decision: Decision, reason: str, key: str = "") -> DecisionEval:
+    detail: dict[str, object] = {}
+    if decision.street == Street.PREFLOP:
+        detail = {
+            "facing": decision.facing,
+            "effective_stack_bb": decision.eff_stack_bb,
+            "legal_actions": decision.legal_actions,
+        }
     return DecisionEval(
         hand_id=hand.hand_id,
         street=decision.street,
         hero_action=decision.hero_action,
-        suggestion=GtoSuggestion(actions=(("unknown", 1.0),), best_action="unknown", source="unknown"),
+        suggestion=GtoSuggestion(actions=(), best_action="unknown", source="unknown", detail=detail),
         ev_loss_bb=0.0,
         ev_loss_kind="unavailable",
         tier=QualityTier.UNKNOWN,
@@ -150,12 +172,20 @@ def _unknown(hand: Hand, decision: Decision, reason: str, key: str = "") -> Deci
     )
 
 
-def _chart_action(decision: Decision) -> str:
-    if decision.facing == "unopened":
-        return "rfi"
-    if decision.facing == "3bet":
-        return "vs_3bet"
-    return "vs_rfi"
+def _uncovered_preflop(hand: Hand, decision: Decision) -> DecisionEval:
+    return _unknown(
+        hand, decision, "Preflop chart does not cover this spot yet", "explain.chart_uncovered"
+    )
+
+
+def _chart_action(decision: Decision) -> str | None:
+    # 全押、多人底池與 4-bet 不能套用單一加注防守表。
+    return {
+        "unopened": "rfi",
+        "limp": "vs_limp",
+        "raise": "vs_rfi",
+        "3bet": "vs_3bet",
+    }.get(decision.facing)
 
 
 def _villain_position(hand: Hand, decision: Decision) -> Position | None:
@@ -229,11 +259,8 @@ def _profile_actions(profile: dict[str, float]) -> tuple[tuple[str, float], ...]
 
 
 def _hero_profile_freq(decision: Decision, profile: dict[str, float]) -> float:
-    """Hero 動作在 chart 中的頻率；一般加注與全押分開，check 視同未投入。"""
-    hero = _hero_chart_action(decision)
-    if hero == "check":
-        return profile.get("fold", 0.0)
-    return profile.get(hero, 0.0)
+    """Hero 動作在 chart 中的頻率；一般加注、全押、免費過牌分開評分。"""
+    return profile.get(_hero_chart_action(decision), 0.0)
 
 
 def _preflop_ev_loss_profile(

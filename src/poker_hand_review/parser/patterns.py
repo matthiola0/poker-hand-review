@@ -66,7 +66,7 @@ SUMMARY_FOLDED = re.compile(
 SUMMARY_COLLECTED = re.compile(
     r"^Seat (?P<seat>\d+): (?P<player>.+?)"
     + _SUMMARY_POSITION
-    + r" collected \((?P<amt>[\d,]+)\)$"
+    + r" (?:collected|won) \((?P<amt>[\d,]+)\)$"
 )
 
 

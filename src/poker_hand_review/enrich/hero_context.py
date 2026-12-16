@@ -12,19 +12,22 @@ class Decision:
     """Hero 面對的一個決策節點。"""
 
     street: Street
-    facing: str            # 'unopened' | 'raise' | 'bet' | '3bet' | 'allin' ...
+    facing: str            # 'unopened' | 'limp' | 'raise' | '3bet' | 'allin' ...
     villain: str | None    # Hero 此決策面對的主要對手/最後攻擊者
     pot_before: int
     to_call: int
     hero_action: Action
     pot_odds: float | None
+    eff_stack_bb: float | None = None
+    legal_actions: tuple[str, ...] = ()
+    preflop_raises: int = 0
 
 
 @dataclass(frozen=True)
 class HeroContext:
     hand_id: str
     position: Position
-    eff_stack_bb: float
+    eff_stack_bb: float     # 最後一次翻前決策的有效籌碼；各節點另記當時深度
     m_ratio: float
     preflop_role: str      # 'open'|'3bet'|'call'|'limp'|'fold'|'check'
     invested: int
@@ -43,9 +46,8 @@ def build_context(hand: Hand) -> HeroContext:
     """
     positions = assign_positions(hand)
     hero_stack = hand.hero_seat.stack
-    villain_stacks = [s.stack for s in hand.seats if not s.is_hero]
     bb = hand.tournament.bb or 1
-    eff_stack = min(hero_stack, max(villain_stacks, default=hero_stack))
+    eff_stack_bb = hero_stack / bb
     orbit_cost = hand.tournament.sb + hand.tournament.bb + hand.tournament.ante * len(hand.seats)
 
     decisions: list[Decision] = []
@@ -58,24 +60,30 @@ def build_context(hand: Hand) -> HeroContext:
         raises_seen = 0
         max_commit = 0
         current_aggressor: str | None = None
-        for action in street.actions:
+        for index, action in enumerate(street.actions):
             if action.player == hand.hero and action.type in _DECISION_ACTIONS:
                 hero_commit = committed.get(hand.hero, 0)
                 to_call = max(0, max_commit - hero_commit)
-                facing = _facing(street.street, to_call, raises_seen)
-                decisions.append(
-                    Decision(
+                if street.street == Street.PREFLOP:
+                    node = _preflop_decision(
+                        hand, street.actions[:index], action, pot, to_call, max_commit,
+                        invested_by_player,
+                    )
+                    if node.eff_stack_bb is not None:
+                        eff_stack_bb = node.eff_stack_bb
+                    if preflop_role == "fold":
+                        preflop_role = _preflop_role(action, node.preflop_raises)
+                else:
+                    node = Decision(
                         street=street.street,
-                        facing=facing,
+                        facing="checked" if not to_call else "3bet" if raises_seen >= 2 else "bet",
                         villain=current_aggressor if current_aggressor != hand.hero else None,
                         pot_before=pot,
                         to_call=to_call,
                         hero_action=action,
                         pot_odds=_pot_odds(to_call, pot) if to_call else None,
                     )
-                )
-                if street.street == Street.PREFLOP and preflop_role == "fold":
-                    preflop_role = _preflop_role(action, facing)
+                decisions.append(node)
 
             delta = _action_delta(action, committed)
             if delta:
@@ -103,7 +111,7 @@ def build_context(hand: Hand) -> HeroContext:
     return HeroContext(
         hand_id=hand.hand_id,
         position=positions.get(hand.hero, Position.BTN),
-        eff_stack_bb=eff_stack / bb,
+        eff_stack_bb=eff_stack_bb,
         m_ratio=hero_stack / orbit_cost if orbit_cost else 0.0,
         preflop_role=preflop_role,
         invested=invested,
@@ -159,21 +167,80 @@ def _positions_for_count(count: int) -> tuple[Position, ...]:
     return by_count[8][:count]
 
 
-def _facing(street: Street, to_call: int, raises_seen: int) -> str:
-    if street == Street.PREFLOP and raises_seen == 0:
-        return "unopened"
-    if to_call <= 0:
-        return "checked"
-    if raises_seen >= 2:
-        return "3bet"
-    return "raise" if street == Street.PREFLOP else "bet"
+def _preflop_decision(
+    hand: Hand,
+    prior: tuple[Action, ...],
+    action: Action,
+    pot: int,
+    gap: int,
+    max_commit: int,
+    invested: dict[str, int],
+) -> Decision:
+    """只看決策前的動作。圖表用起手籌碼，合法動作與跟注額用剩餘籌碼。"""
+    hero = hand.hero
+    bb = hand.tournament.bb or 1
+    folded = {a.player for a in prior if a.type == ActionType.FOLD}
+    all_in = {a.player for a in prior if a.all_in}
+    antes = {a.player: a.amount for a in prior if a.type == ActionType.ANTE}
+    live = {s.player: s.stack for s in hand.seats if not s.is_hero and s.player not in folded}
+    all_in.update(p for p, stack in live.items() if invested[p] >= stack)
+    raises = [a for a in prior if a.type in {ActionType.RAISE, ActionType.BET}]
+    calls = [a.player for a in prior if a.type == ActionType.CALL]
+    villain = calls[-1] if calls else None
+    if raises:
+        villain = raises[-1].player
+    hero_stack = hand.hero_seat.stack
+    opponent_stack = live[villain] if villain in live else max(live.values(), default=hero_stack)
+    remaining = max(0, hero_stack - invested[hero])
+    to_call = min(gap, remaining)
+
+    # 短碼全押可能不足一次完整加注，不能替已行動的玩家重開加注權。
+    min_raise = max(bb, max((a.amount for a in raises), default=0))
+    acted = any(a.player == hero and a.type in _DECISION_ACTIONS for a in prior)
+    can_raise = (
+        remaining > gap
+        and any(
+            p not in all_in and stack - antes.get(p, 0) > max_commit
+            for p, stack in live.items()
+        )
+        and (not acted or gap >= min_raise)
+    )
+    legal = ["fold", "call"] if gap else ["check"]
+    if can_raise:
+        if remaining > gap + min_raise:
+            legal.append("raise")
+        legal.append("allin")
+
+    if gap and (villain in all_in or not can_raise):
+        facing = "allin"
+    elif not raises and len(calls) <= 1:
+        facing = "limp" if calls else "unopened"
+    elif len(raises) >= 3:
+        facing = "4bet"
+    elif calls or (len(raises) == 2 and raises[0].player != hero):
+        facing = "multiway"
+    else:
+        facing = "3bet" if len(raises) == 2 else "raise"
+
+    return Decision(
+        street=Street.PREFLOP,
+        facing=facing,
+        villain=villain,
+        pot_before=pot,
+        to_call=to_call,
+        hero_action=action,
+        pot_odds=_pot_odds(to_call, pot) if to_call else None,
+        eff_stack_bb=min(hero_stack, opponent_stack) / bb,
+        legal_actions=tuple(legal),
+        preflop_raises=len(raises),
+    )
 
 
-def _preflop_role(action: Action, facing: str) -> str:
+def _preflop_role(action: Action, raises_seen: int) -> str:
     if action.type == ActionType.RAISE:
-        return "open" if facing == "unopened" else "3bet"
+        return "open" if not raises_seen else "3bet"
     if action.type == ActionType.CALL:
-        return "call"
+        return "call" if raises_seen else "limp"
     if action.type == ActionType.CHECK:
         return "check"
     return "fold"
