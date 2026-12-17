@@ -409,15 +409,14 @@ def _write_cache(cache_path: Path, report: dict[str, Any], source_hash: str) -> 
 def analyze_data_payload(payload: dict[str, Any], config_obj: WebServerConfig) -> dict[str, Any]:
     """讀取專案 data 資料夾中的 .txt 手牌歷史，回傳 Web report。"""
     files = _data_files(config_obj, payload.get("files"))
+    shared = _shared_root(config_obj)
+    if shared and len({_format(path) for path in files}) > 1:
+        raise ValueError("賞金賽與非賞金賽請分開載入")
     if not files:
         raise ValueError("data 資料夾沒有 .txt 手牌檔")
     request = dict(payload)
     request["sources"] = [
-        {
-            "filename": path.name,
-            "text": path.read_text(encoding="utf-8-sig"),
-        }
-        for path in files
+        {"filename": path.name, "text": _history_text(path, shared is not None)} for path in files
     ]
     return analyze_payload(request, config_obj)
 
@@ -427,27 +426,65 @@ def list_data_files_payload(config_obj: WebServerConfig) -> dict[str, Any]:
     files = _data_files(config_obj, None)
     if not files:
         raise ValueError("data 資料夾沒有 .txt 手牌檔")
+    shared = _shared_root(config_obj)
     return {
         "files": [
             {
                 "name": path.name,
                 "size": path.stat().st_size,
-                "hand_count": len(split_hands(path.read_text(encoding="utf-8-sig"))),
+                "hand_count": len(split_hands(_history_text(path, shared is not None))),
+                **({"format": _format(path)} if shared else {}),
             }
             for path in files
         ]
     }
 
 
+def _history_text(path: Path, shared: bool) -> str:
+    data = path.read_bytes()
+    if shared and not path.stem.endswith("-" + hashlib.sha256(data).hexdigest()[:16]):
+        raise ValueError("共用牌譜校驗失敗，請重新匯入")
+    return data.decode("utf-8-sig")
+
+
+def _shared_root(config_obj: WebServerConfig) -> Path | None:
+    marker = config_obj.root / "data" / "shared-history.path"
+    if not marker.is_file():
+        return None
+    root = Path(marker.read_text(encoding="utf-8").strip())
+    if not root.is_absolute() or not (root / "index.json").is_file():
+        raise ValueError("共用牌譜尚未就緒，請重新匯入")
+    return root
+
+
+def _format(path: Path) -> str:
+    return path.name.split("-", 1)[0]
+
+
 def _data_files(config_obj: WebServerConfig, selected: Any) -> list[Path]:
     data_dir = config_obj.root / "data"
     available = {path.name: path for path in sorted(data_dir.glob("*.txt"))} if data_dir.is_dir() else {}
+    shared = _shared_root(config_obj)
+    if shared:
+        available = {}
+        index = json.loads((shared / "index.json").read_text(encoding="utf-8"))
+        if not isinstance(index, dict):
+            raise ValueError("共用牌譜索引錯誤")
+        for name, kind in index.items():
+            if not re.fullmatch(r"(bounty|regular)-[0-9]+-[0-9a-f]{16}\.txt", name):
+                raise ValueError("共用牌譜索引錯誤")
+            entry = shared / "review" / name
+            if kind != _format(entry) or entry.is_symlink() or not entry.is_file() or (
+                entry.resolve().parent != shared.resolve() / "review"
+            ):
+                raise ValueError("共用牌譜檔案不存在或路徑錯誤")
+            available[name] = entry
     if selected is None:
         return list(available.values())
     if not isinstance(selected, list) or not all(isinstance(item, str) for item in selected):
         raise ValueError("files 必須是檔名陣列")
     files: list[Path] = []
-    for name in selected:
+    for name in dict.fromkeys(selected):
         path = available.get(name)
         if path is None:
             raise ValueError(f"invalid data file: {name}")

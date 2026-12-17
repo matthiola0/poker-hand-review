@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from functools import cache
 from itertools import combinations
 from dataclasses import dataclass
 from typing import Any
@@ -96,6 +97,7 @@ def ev_call(equity: float, pot_before: int, to_call: int) -> float:
     return equity * (pot_before + to_call) - (1 - equity) * to_call
 
 
+@cache
 def _deck() -> tuple[Card, ...]:
     ranks = "23456789TJQKA"
     suits = "shdc"
@@ -132,6 +134,7 @@ def _to_treys(cards: tuple[Card, ...], treys_card: Any) -> list[int]:
     return [treys_card.new(str(card)) for card in cards]
 
 
+@cache
 def _treys() -> tuple[Any, Any] | None:
     try:
         from treys import Card as TreysCard

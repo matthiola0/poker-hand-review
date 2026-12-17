@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 from dataclasses import replace
@@ -22,6 +23,30 @@ from poker_hand_review.web_server import (
 
 def _config(root: Path, report_path: Path | None = None) -> WebServerConfig:
     return WebServerConfig(root, report_path, None, 120)
+
+
+def test_shared_history_separates_formats(tmp_path: Path) -> None:
+    shared = tmp_path / "private"
+    (shared / "review").mkdir(parents=True)
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data/shared-history.path").write_text(str(shared), encoding="utf8")
+    data = b"Poker Hand #T1: Tournament #42"
+    sha = hashlib.sha256(data).hexdigest()[:16]
+    names = [f"{kind}-42-{sha}.txt" for kind in ("bounty", "regular")]
+    for name in names:
+        (shared / "review" / name).write_bytes(data)
+    index = shared / "index.json"
+    index.write_text(json.dumps({name: name.split("-")[0] for name in names}))
+    cfg = _config(tmp_path)
+    assert [f["format"] for f in list_data_files_payload(cfg)["files"]] == ["bounty", "regular"]
+    with pytest.raises(ValueError, match="分開"):
+        analyze_data_payload({"files": names}, cfg)
+    (shared / "review" / names[0]).write_bytes(b"bad")
+    with pytest.raises(ValueError, match="校驗"):
+        list_data_files_payload(cfg)
+    index.write_text('{"../unsafe.txt": "regular"}')
+    with pytest.raises(ValueError):
+        list_data_files_payload(cfg)
 
 
 class _Headers:
