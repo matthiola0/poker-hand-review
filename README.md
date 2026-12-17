@@ -17,7 +17,7 @@
 > Review your poker hands decision by decision, with chart and equity guidance to prioritize spots worth studying.
 
 <p align="center">
-  <b>Free</b> · <b>Offline</b> · <b>Private — your hands never leave your machine</b> · built for <b>GGPoker / Natural8</b> tournaments
+  <b>Free</b> · <b>Offline</b> · <b>Local by default</b> · built for <b>GGPoker / Natural8</b> tournaments
 </p>
 
 **poker-hand-review** reads hand histories exported from Natural8 / GGPoker tournaments and, from **your own (Hero) perspective**, compares decisions with preflop charts and postflop estimates. It colors decisions 🟢 low concern / 🟡 review / 🔴 priority review, with suggested actions and reasons. It runs on **your machine** against **your real hands**, for free, and helps you choose which spots to study further.
@@ -27,6 +27,10 @@
 </p>
 
 ## Try it in 30 seconds
+
+**[Windows quick start and hand history guide](docs/HISTORY.md)** · [繁體中文](docs/HISTORY.md#繁體中文) · [简体中文](docs/HISTORY.md#简体中文)
+
+On Windows with Python 3.11+ installed, double-click **Start-Review.cmd** in the extracted project. The first run installs dependencies. Open the printed URL and try **Hand history** with the included synthetic sample. No account, cloud folder, or paid solver is required.
 
 A synthetic sample ships with the repo — no poker account or data of your own needed:
 

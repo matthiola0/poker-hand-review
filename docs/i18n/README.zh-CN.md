@@ -1,5 +1,7 @@
 # poker-hand-review
 
+**[首次使用和历史牌谱说明](../HISTORY.md#简体中文)**　安装 Python 3.11 以上，解压后双击 Start-Review.cmd。打开终端显示的网址，点历史牌谱试用自带示例。无需私人项目、云端账号或付费求解器。
+
 [English](../../README.md) | [繁體中文](README.zh-TW.md) | **简体中文**
 
 <p align="center">

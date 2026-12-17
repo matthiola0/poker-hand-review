@@ -1,5 +1,15 @@
 # hand histories (personal data, not version-controlled) — keep only the sample template in data/
 *.txt
+*.zip
+*.hrcz
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+*.sqlite*
+*.db
+history/
 data/*
 !data/sample.txt
 !data/README.md

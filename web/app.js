@@ -30,8 +30,8 @@ const I18N = {
     "chipUnit.title": "Toggle chip display units",
     "chipUnit.showingBb": "Currently showing big blinds; click for chips",
     "chipUnit.showingChips": "Currently showing chips; click for BB",
-    "loadData.title": "Choose .txt files from ./data",
-    "loadData.text": "Load ./data",
+    "loadData.title": "Choose saved tournaments",
+    "loadData.text": "Hand history",
     "loadFiles.title": "Load one or more .txt hand histories or .json reports",
     "loadFiles.text": "Load txt / json",
     "picker.status": "Select hand-history files to analyze.",
@@ -183,8 +183,8 @@ const I18N = {
     "chipUnit.title": "切換籌碼顯示單位",
     "chipUnit.showingBb": "目前以大盲顯示；點擊切換為籌碼",
     "chipUnit.showingChips": "目前以籌碼顯示；點擊切換為大盲",
-    "loadData.title": "從 ./data 選擇 .txt 檔",
-    "loadData.text": "載入 ./data",
+    "loadData.title": "按賽制選擇已匯入的錦標賽",
+    "loadData.text": "歷史牌譜",
     "loadFiles.title": "載入一個或多個 .txt 手牌歷史或 .json 報告",
     "loadFiles.text": "載入 txt / json",
     "picker.status": "選擇要分析的手牌歷史檔。",
@@ -631,7 +631,25 @@ async function openDataFilePicker() {
     const resp = await fetch("/api/data-files");
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
-    renderDataFiles(data.files || []);
+    const files = data.files || [];
+    const picker = document.getElementById("historyFormat");
+    const shared = files.some(file => file.format);
+    els.dataFilePicker.querySelector("h2").textContent = shared ? t("loadData.text") : "./data";
+    picker.hidden = !shared;
+    picker.onchange = () => renderDataFiles(
+      shared ? files.filter(file => file.format === picker.value) : files
+    );
+    if (shared) {
+      for (const option of picker.options) {
+        const n = files.filter(file => file.format === option.value)
+          .reduce((sum, file) => sum + file.hand_count, 0);
+        option.disabled = !n;
+        const labels = state.lang === "en" ? ["Bounty", "Regular"] : ["賞金賽", "非賞金賽"];
+        option.textContent = labels[option.index] + " (" + n + ")";
+      }
+      if (!files.some(file => file.format === picker.value)) picker.value = files[0].format;
+    }
+    picker.onchange();
     els.dataFilePicker.hidden = false;
     setStatus(t("status.loadedDataList"));
   } catch (err) {
@@ -643,7 +661,8 @@ async function openDataFilePicker() {
 
 function renderDataFiles(files) {
   els.dataFileList.innerHTML = "";
-  els.dataFileStatus.textContent = t("status.txtCount", { n: formatNumber(files.length) });
+  els.dataFileStatus.textContent = t("status.txtCount", { n: formatNumber(files.length) })
+    .replace("./data", t("loadData.text"));
   files.forEach((file) => {
     const label = document.createElement("label");
     label.className = "data-file-item";
@@ -690,7 +709,8 @@ async function analyzeDataFolder(files) {
     });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
-    loadAnalyzeResponse(data, "./data");
+    const picker = document.getElementById("historyFormat");
+    loadAnalyzeResponse(data, picker.hidden ? "./data" : picker.selectedOptions[0].textContent);
     els.dataFilePicker.hidden = true;
   } catch (err) {
     setStatus(t("status.analyzeFailed", { msg: err.message }));
